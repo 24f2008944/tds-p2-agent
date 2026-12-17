@@ -1,0 +1,8 @@
+telethon
+google-genai
+python-dotenv
+pandas
+numpy
+requests
+beautifulsoup4
+duckdb
