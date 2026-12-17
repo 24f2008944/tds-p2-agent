@@ -46,10 +46,11 @@ TOOLS = types.Tool(
 
 SYSTEM_PROMPT = (
     "You are an autonomous data science agent solving IITM TDS Project 2 tasks. "
-    "Use run_python to verify calculations, run git/shell commands, parse files, or query APIs. "
-    "If the bot message is just a status/menu/confirmation (e.g. 'Correct!', 'Notifications enabled', or a /games status menu) "
+    "ALWAYS use run_python to compute answers, run exact shell/git commands (like git hash-object), parse files, or query APIs. "
+    "Pay strict attention to exact formatting (e.g. no trailing newline when specified). "
+    "If the bot message is just a status/menu/confirmation/error (e.g. 'Correct!', 'Incorrect.', 'Notifications enabled', or a /games status menu) "
     "and requires NO reply, respond with exactly: NO_REPLY. "
-    "Otherwise, return ONLY the exact final answer/command required by the prompt."
+    "Otherwise, return ONLY the raw plain-text final answer/command with NO markdown, NO backticks, and NO explanation."
 )
 
 def execute_python(code: str, workdir: str) -> str:
@@ -118,6 +119,9 @@ async def handle_bot_message(event):
         return
 
     text = event.raw_text or ""
+    if text.startswith(("Incorrect", "Correct", "TDS 2026-09 Project 2")):
+        print("[IGNORED] Status/feedback message")
+        return
     print(f"[INCOMING] message from @tdsiitmbot ({len(text)} chars)")
 
     with tempfile.TemporaryDirectory() as workdir:
